@@ -250,6 +250,8 @@ function updateDashboardPose() {
     dashboard.style.setProperty("--dashboard-rise", `${(1 - progress) * 44}px`);
     dashboard.style.setProperty("--dashboard-tilt", `${10 - progress * 8}deg`);
     dashboard.style.setProperty("--dashboard-scale", `${0.96 + progress * 0.04}`);
+    dashboardWrap.style.setProperty("--floating-left", `${18 - progress * 36}px`);
+    dashboardWrap.style.setProperty("--floating-right", `${-12 + progress * 24}px`);
     dashboardFrame = 0;
   });
 }
@@ -258,6 +260,23 @@ window.addEventListener("scroll", updateDashboardPose, { passive: true });
 window.addEventListener("resize", updateDashboardPose, { passive: true });
 reducedMotion.addEventListener("change", updateDashboardPose);
 updateDashboardPose();
+
+const dashboardPointer = window.matchMedia("(pointer: fine) and (min-width: 701px)");
+const resetDashboardPointer = () => {
+  dashboard.style.setProperty("--dashboard-pointer-x", "0deg");
+  dashboard.style.setProperty("--dashboard-pointer-y", "0deg");
+};
+dashboardWrap.addEventListener("pointermove", (event) => {
+  if (!dashboardPointer.matches || reducedMotion.matches) return;
+  const rect = dashboardWrap.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - .5;
+  const y = (event.clientY - rect.top) / rect.height - .5;
+  dashboard.style.setProperty("--dashboard-pointer-x", `${-y * 4}deg`);
+  dashboard.style.setProperty("--dashboard-pointer-y", `${x * 7}deg`);
+});
+dashboardWrap.addEventListener("pointerleave", resetDashboardPointer);
+reducedMotion.addEventListener("change", resetDashboardPointer);
+dashboardPointer.addEventListener("change", resetDashboardPointer);
 
 const tourScenes = [
   {
